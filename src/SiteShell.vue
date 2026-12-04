@@ -4,7 +4,7 @@
 // link bar, "MWNF Travel", the portal link and the language select; under it
 // the rounded panel, its cream left column (each page fills it, see
 // components/TravelsPage.vue). A project's trail list takes the project's
-// colours, as legacy's `$themeSection` did (rules.js PROJECT_THEMES).
+// colours, as legacy's `$themeSection` did (the package's theme `style`).
 //
 // The menu keeps Exhibition Trails (its themes and its countries) and MWNF
 // Books. The tours, countries, booking and partners entries of legacy's top
@@ -13,14 +13,13 @@
 // frame is this site's own; legacy had none.
 //
 // `navigation.languages` is `languageLabels(languages)`; `travels.books`
-// may name the Publications site's address (the trails' book links give it
+// may name the Publications site's address (the package's `books_url`
 // otherwise), `travels.portal` the portal's.
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { mwnfLinks, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import logo from '../theme/assets/legacy/logo.jpg'
 import { useTravels } from './composables/travels.js'
-import { inMenu, themeOf } from './rules.js'
 
 const props = defineProps({
   languages: { type: Array, default: () => [] },
@@ -36,18 +35,12 @@ const data = useTravels()
 const portal = computed(() => config.travels?.portal ?? mwnfLinks.portal)
 // The Publications site, where the trails' books are.
 const books = computed(() => {
-  if (config.travels?.books) return config.travels.books
-  const url = data.trails.value.find((trail) => trail.publications?.[0]?.url)?.publications[0].url
-  return url ? url.slice(0, url.indexOf('#')) || url : 'https://books.museumwnf.org'
+  return config.travels?.books ?? data.booksUrl.value ?? 'https://books.museumwnf.org'
 })
-
-const countries = computed(() => [...new Set(data.listed.value.filter((trail) => inMenu(trail)).map((trail) => trail.country_id).filter(Boolean))]
-  .map((id) => ({ id, name: data.countryName(id) }))
-  .sort((a, b) => a.name.localeCompare(b.name)))
 const year = new Date().getFullYear()
 
 // A theme's list of trails is drawn in its project's colours.
-const theme = computed(() => (route?.name === 'trails' && typeof route.query.project === 'string' ? themeOf(route.query.project) : ''))
+const theme = computed(() => (route?.name === 'trails' && typeof route.query.theme === 'string' ? data.themeBySlug(route.query.theme)?.style ?? '' : ''))
 
 const footerLinks = computed(() => [
   { text: t('core.footer.aboutMwnf'), href: mwnfLinks.about },
@@ -69,10 +62,10 @@ const multilingual = computed(() => props.languages.length > 1)
             <li class="mwnf-travels-menu__entry">
               <RouterLink :to="{ name: 'home' }">{{ t('travels.nav.exhibitionTrails') }}</RouterLink>
               <ul class="mwnf-travels-menu__children">
-                <li v-for="project in data.projects.value" :key="project.code">
-                  <RouterLink :to="{ name: 'trails', query: { project: project.code } }">{{ data.projectName(project.id) || project.code }}</RouterLink>
+                <li v-for="entry in data.themes.value" :key="entry.id">
+                  <RouterLink :to="{ name: 'trails', query: { theme: entry.slug } }">{{ data.themeName(entry) }}</RouterLink>
                 </li>
-                <li v-for="country in countries" :key="country.id">
+                <li v-for="country in data.menuCountries.value" :key="country.id">
                   <RouterLink :to="{ name: 'trails', query: { country: country.id } }">{{ country.name }}</RouterLink>
                 </li>
               </ul>

@@ -15,7 +15,5 @@ export { default as TravelsCrumbs } from './components/TravelsCrumbs.vue'
 export { useTravels } from './composables/travels.js'
 export { travelsConfig, travelsRoutes } from './routes.js'
 export {
-  bookLink, childrenOf, countryCode, galleryOf, HIDDEN_PROJECTS, inMenu, isListed, ITINERARY_TABS, MENU_HIDDEN_COUNTRIES, ITINERARY_TYPE, itineraryNumber,
-  itineraryPicture, lines, LOCATION_TYPE, locationsOfTrail, mainLocations, neighbours, projectCode, projectOfTrail,
-  TRAIL_TABS, TRAIL_TYPE, TRAVEL_ENTITIES, trailsOf,
+  ITINERARY_TABS, ITINERARY_TYPE, LOCATION_TYPE, pick, TRAIL_TABS, TRAIL_TYPE, TRAVEL_ENTITIES,
 } from './rules.js'

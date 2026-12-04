@@ -1,56 +1,46 @@
 <script setup>
 // Legacy's list of trails (travel_et_trail.php): a country's (`?country=`,
-// legacy's `cid`) or a theme's (`?project=`, legacy's `tid`). The heading —
-// the country's or the project's name — the breadcrumbs, "About" and its
-// text, then every trail: its book's cover, its title and subtitle, on a
-// theme's list its country, its region, "Available in" (the book's
+// legacy's `cid`) or a theme's (`?theme=<slug>`, legacy's `tid`), the trails
+// the package lists for it (manifest `travels.countries` / `travels.themes`).
+// The heading — the country's or the theme's name — the breadcrumbs, "About"
+// and its text, then every trail: its book's cover, its title and subtitle,
+// on a theme's list its country, its region, "Available in" (the book's
 // languages), "Main locations visited" and "Virtual visit in", a link to the
 // trail's page in each language it has texts in.
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { useI18n } from '@museumwnf/viewer-core'
 import Crumbs from '../components/TravelsCrumbs.vue'
 import TravelsPage from '../components/TravelsPage.vue'
 import { useTravels } from '../composables/travels.js'
-import { locationsOfTrail, mainLocations, projectCode, themeOf } from '../rules.js'
 
 const { t } = useI18n()
 const route = useRoute()
-// Every language of the site: a trail's "Virtual visit in" lists those it has texts in.
-const config = useSiteConfig()
-const siteLanguages = () => config.languages ?? []
-const data = useTravels({ languagesToLoad: siteLanguages })
+const data = useTravels()
 
 const country = computed(() => (typeof route.query.country === 'string' ? route.query.country : ''))
-const project = computed(() => (typeof route.query.project === 'string' ? route.query.project : ''))
-const projectEntry = computed(() => data.projects.value.find((row) => row.code === project.value) ?? null)
+const themeEntry = computed(() => (!country.value && typeof route.query.theme === 'string' ? data.themeBySlug(route.query.theme) : null))
+const countryEntry = computed(() => data.countries.value.find((row) => row.id === country.value) ?? null)
 
-const heading = computed(() => (country.value
-  ? data.countryName(country.value)
-  : projectEntry.value ? data.projectName(projectEntry.value.id) || projectEntry.value.code : ''))
+const heading = computed(() => (country.value ? data.countryName(country.value) : data.themeName(themeEntry.value)))
 
-// A theme's list takes its project's colours and banner; a country's the trails' banner.
-const theme = computed(() => (country.value ? '' : themeOf(project.value)))
+// A theme's list takes its colours and banner; a country's the trails' banner.
+const theme = computed(() => themeEntry.value?.style ?? '')
 
-const rows = computed(() => data.listed.value
-  .filter((trail) => (country.value ? trail.country_id === country.value : projectCode(trail) === project.value))
-  .map((trail) => {
-    const own = data.text(trail)
-    const book = trail.publications?.[0]
-    return {
-      id: trail.id,
-      cover: trail.images?.[0]?.url ?? null,
-      title: own.title ?? '',
-      subtitle: own.extra?.subtitle ?? '',
-      country: data.countryName(trail.country_id),
-      region: own.extra?.region_territory ?? '',
-      available: Object.keys(book?.titles ?? {}).map((code) => data.languageName(code)).sort((a, b) => a.localeCompare(b)),
-      locations: mainLocations(locationsOfTrail(data.collections.value, trail).map((location) => data.text(location).title)),
-      visits: data.textLanguages(trail, siteLanguages())
-        .map((code) => ({ code, label: data.languageName(code) }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    }
-  }))
+const rows = computed(() => data.trails((country.value ? countryEntry.value : themeEntry.value)?.trail_ids).map((trail) => {
+  const own = data.text(trail)
+  return {
+    id: trail.id,
+    cover: trail.cover_url,
+    title: own.title ?? '',
+    subtitle: own.subtitle ?? '',
+    country: data.countryName(trail.country_id),
+    region: own.region ?? '',
+    available: (trail.book_languages ?? []).map((row) => row.label),
+    locations: own.main_locations ?? [],
+    visits: trail.languages ?? [],
+  }
+}))
 </script>
 
 <template>

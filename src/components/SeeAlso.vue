@@ -2,7 +2,7 @@
 // "See Also" in the left column of a trail's and an itinerary's pages
 // (`seeAlsoCurver`): legacy's heading band, the page's tabs, each after its
 // arrow, the current one in grey, and the column's curved foot. `theme` is
-// the trail's project colour (rules.js themeOf). `tabs`: [{ key, label, tip,
+// the trail's theme style (the package's). `tabs`: [{ key, label, tip,
 // to, active }].
 import { useI18n } from '@museumwnf/viewer-core'
 

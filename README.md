@@ -26,7 +26,7 @@ viewer-layout's shared stylesheet, and nothing else of the platform.
 | `tests/smoke.test.js` | the site against its published package |
 | `tests/pages/` | the pages against a small fixture package (`vitest.pages.config.js`) |
 
-Routes: `/`, `/trails` (`?country=` / `?project=`), `/trail/<id>`
+Routes: `/`, `/trails` (`?country=` / `?theme=<slug>`), `/trail/<id>`
 (`?tab=desc|its|cur`), `/itinerary/<id>` (`?tab=des|vl`).
 
 ## Development
