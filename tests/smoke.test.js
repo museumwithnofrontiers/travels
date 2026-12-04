@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { loadEntities, mergeMessages } from '@museumwnf/viewer-core'
+import { loadEntities, mergeMessages, useDataPackage } from '@museumwnf/viewer-core'
 import {
   checkOfferedLanguages, checkRoutes, checkSectionMeta, checkTextsRendered, mountSite,
 } from '@museumwnf/viewer-core/testing'
 import { catalogues as sharedTexts } from '@museumwnf/viewer-i18n/travels'
-import { ITINERARY_TYPE, isListed, projectCode, trailsOf } from '../src/index.js'
 import ownTexts from '../locales/en.json'
 import config from '../src/dataset.config.js'
 
@@ -13,12 +12,13 @@ import config from '../src/dataset.config.js'
 // nothing about the chrome — every text would render as its own name.
 const messages = mergeMessages(sharedTexts, { en: ownTexts })
 
-// A trail legacy listed, and its first itinerary, from this website's package.
+// A listed theme, its first trail and that trail's first itinerary, from this website's package.
 async function aTrail() {
   const [collections] = await loadEntities(['collections'])
-  const trail = trailsOf(collections).find((t) => isListed(t))
-  const itinerary = collections.find((c) => c.parent_id === trail.id && c.type === ITINERARY_TYPE)
-  return { trail, itinerary }
+  const theme = useDataPackage().manifest.travels.themes[0]
+  const trail = collections.find((c) => c.id === theme.trail_ids[0])
+  const itinerary = collections.find((c) => c.id === trail.child_ids[0])
+  return { theme, trail, itinerary }
 }
 
 // The pages are this repository's (src/), tested in tests/pages/ against a
@@ -36,8 +36,8 @@ describe('website smoke test', () => {
   }, 60000)
 
   it('lists a theme’s trails', async () => {
-    const { trail } = await aTrail()
-    const { app, host } = await mountSite(config, messages, `#/trails?project=${encodeURIComponent(projectCode(trail))}`)
+    const { theme } = await aTrail()
+    const { app, host } = await mountSite(config, messages, `#/trails?theme=${encodeURIComponent(theme.slug)}`)
     await vi.waitFor(() => expect(host.querySelector('.mwnf-travels-trails__row')).not.toBeNull(), { timeout: 20000 })
     app.unmount()
   }, 60000)

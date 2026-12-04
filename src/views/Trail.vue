@@ -11,7 +11,7 @@
 import { computed } from 'vue'
 import { renderBlock, useI18n } from '@museumwnf/viewer-core'
 import { useTravels } from '../composables/travels.js'
-import { itineraryNumber, itineraryPicture, lines, themeOf, TRAIL_TABS } from '../rules.js'
+import { TRAIL_TABS } from '../rules.js'
 import SeeAlso from '../components/SeeAlso.vue'
 import TrailHeader from '../components/TrailHeader.vue'
 import TravelsPage from '../components/TravelsPage.vue'
@@ -25,7 +25,7 @@ const data = useTravels()
 
 const trail = computed(() => data.collectionById.value.get(props.id) ?? null)
 const text = computed(() => data.text(trail.value))
-const theme = computed(() => (trail.value ? themeOf(trail.value) : ''))
+const theme = computed(() => data.styleOf(trail.value))
 const current = computed(() => (TRAIL_TABS.includes(props.tab) ? props.tab : 'its'))
 
 const tabs = computed(() => [
@@ -41,13 +41,11 @@ const crumbs = computed(() => [
   { text: text.value.title ?? '' },
 ])
 
-const itineraries = computed(() => data.itineraries(trail.value).map((itinerary) => ({
-  id: itinerary.id,
-  number: itineraryNumber(itinerary),
-  title: data.text(itinerary).title ?? '',
-  picture: itineraryPicture(data.collections.value, itinerary, data.itemById.value),
-  locations: data.locations(itinerary).map((location) => data.text(location).title).filter(Boolean),
-})))
+const itineraries = computed(() => data.children(trail.value).map((itinerary) => {
+  const own = data.text(itinerary)
+  return { id: itinerary.id, number: itinerary.number, title: own.title ?? '', picture: itinerary.cover_url, locations: own.location_names ?? [] }
+}))
+const credits = computed(() => text.value.credits ?? { curators: [], photographers: [] })
 
 const html = (value) => (value ? renderBlock(String(value), { breaks: true }) : '')
 function back() {
@@ -76,11 +74,11 @@ function back() {
 
         <div v-else-if="current === 'cur'" class="mwnf-travels-content__prose">
           <strong>{{ t('travels.trail.curatedBy') }}</strong>
-          <div v-for="(line, i) in lines(text.extra?.curated_by)" :key="`c${i}`">{{ line }}</div>
-          <template v-if="lines(text.extra?.photo_by).length">
+          <div v-for="(line, i) in credits.curators" :key="`c${i}`">{{ line }}</div>
+          <template v-if="credits.photographers.length">
             <br>
             <strong>{{ t('travels.trail.photographers') }}</strong>
-            <div v-for="(line, i) in lines(text.extra?.photo_by)" :key="`p${i}`">{{ line }}</div>
+            <div v-for="(line, i) in credits.photographers" :key="`p${i}`">{{ line }}</div>
           </template>
         </div>
 
