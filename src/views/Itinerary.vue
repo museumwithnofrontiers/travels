@@ -11,7 +11,7 @@
 import { computed, ref, watch } from 'vue'
 import { renderBlock, useI18n } from '@museumwnf/viewer-core'
 import { useTravels } from '../composables/travels.js'
-import { galleryOf, ITINERARY_TABS, itineraryNumber, neighbours, themeOf } from '../rules.js'
+import { ITINERARY_TABS } from '../rules.js'
 import SeeAlso from '../components/SeeAlso.vue'
 import TrailHeader from '../components/TrailHeader.vue'
 import TravelsPage from '../components/TravelsPage.vue'
@@ -27,9 +27,9 @@ const itinerary = computed(() => data.collectionById.value.get(props.id) ?? null
 const trail = computed(() => (itinerary.value ? data.collectionById.value.get(itinerary.value.parent_id) ?? null : null))
 const trailText = computed(() => data.text(trail.value))
 const own = computed(() => data.text(itinerary.value))
-const theme = computed(() => (trail.value ? themeOf(trail.value) : ''))
+const theme = computed(() => data.styleOf(trail.value))
 const current = computed(() => (ITINERARY_TABS.includes(props.tab) ? props.tab : 'des'))
-const heading = computed(() => ({ number: itineraryNumber(itinerary.value), title: own.value.title ?? '' }))
+const heading = computed(() => ({ number: itinerary.value?.number ?? '', title: own.value.title ?? '' }))
 
 const tabs = computed(() => [
   { key: 'des', label: t('travels.itinerary.about') },
@@ -44,11 +44,11 @@ const crumbs = computed(() => [
   { text: `${t('travels.itinerary.label')} ${heading.value.number}` },
 ])
 
-const around = computed(() => neighbours(data.itineraries(trail.value), props.id))
-const link = (row) => (row ? { name: 'itinerary', params: { id: row.id }, query: { tab: current.value } } : null)
+const around = computed(() => ({ previous: itinerary.value?.previous_id ?? null, next: itinerary.value?.next_id ?? null }))
+const link = (id) => (id ? { name: 'itinerary', params: { id }, query: { tab: current.value } } : null)
 
-const captionOf = (image) => image?.captions?.[locale.value] ?? image?.captions?.en ?? image?.alt_text ?? ''
-const pictures = computed(() => galleryOf(data.collections.value, itinerary.value, data.itemById.value, captionOf))
+// The package's gallery, each picture's caption in the page language.
+const pictures = computed(() => (itinerary.value?.gallery ?? []).map((row) => ({ url: row.url, caption: row.captions?.[locale.value] ?? '' })))
 const shown = ref(0)
 watch(() => props.id, () => { shown.value = 0 })
 const picture = computed(() => pictures.value[shown.value] ?? pictures.value[0] ?? null)

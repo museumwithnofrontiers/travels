@@ -16,5 +16,13 @@
       "related_database_url": "https://islamicart.example.org/database",
       "artistic_introduction_url": "https://islamicart.example.org/artistic-introduction"
     }
+  },
+  "travels": {
+    "themes": [
+      { "id": "p-isl", "slug": "discover-islamic-art", "style": "yellow", "names": { "en": "Discover Islamic Art (package)" }, "trail_ids": ["tr-trail"] }
+    ],
+    "countries": { "en": [{ "id": "c-tn", "name": "Tunisia", "trail_ids": ["tr-trail"] }] },
+    "menu_countries": { "en": [{ "id": "c-tn", "name": "Tunisia", "trail_ids": ["tr-trail"] }] },
+    "books_url": "https://example.org/publications/"
   }
 }

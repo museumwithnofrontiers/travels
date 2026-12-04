@@ -14,7 +14,7 @@ const tabOf = (route) => (typeof route.query.tab === 'string' ? route.query.tab 
  * The routes of the Travels site, legacy's Exhibition Trails pages under the
  * addresses the packages' links assume (`/trail/:id`,
  * travels-data-package.md): the home page (travel_et_home.php), a country's
- * or a theme's trails (`/trails?country=<id>` / `?project=<code>`,
+ * or a theme's trails (`/trails?country=<id>` / `?theme=<slug>`,
  * travel_et_trail.php), a trail (`/trail/<id>?tab=desc|its|cur`,
  * travel_et_trailDetail.php) and an itinerary (`/itinerary/<id>?tab=des|vl`,
  * travel_et_itenary.php). `meta` is the site's `sectionMeta()`.
@@ -43,9 +43,8 @@ export function travelsRoutes(meta = sectionMeta()) {
 /**
  * The Travels site's whole declaration. What is the site's own stays in the
  * site: its data package, its address and its name. `travels` may name the
- * Publications site's address (`books`), the portal's (`portal`), or other
- * projects to leave out of the lists (`hiddenProjects`, legacy's GPA by
- * default).
+ * Publications site's address (`books`) or the portal's (`portal`).
+ * Which trails are listed, and where, the package says (its `travels`).
  *
  *   import { travelsConfig } from './routes.js'
  *   export default travelsConfig({ datasetPackage: '@museumwnf/travels-data',

@@ -1,92 +1,69 @@
 // The Travels package, read through viewer-core's data layer: the collection
-// tree (trails, itineraries, locations), the monuments, the countries, and
-// the tree's texts in the languages a page shows.
+// tree (trails, itineraries, locations), their texts in the languages a page
+// shows, and the package's `travels` block (its themes, its countries, the
+// Publications site's address). Every list comes from the package, in its
+// order: nothing is filtered, sorted or worked out here.
 import { computed, watch } from 'vue'
-import { byId, entityRef, useDataPackage, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
-import {
-  childrenOf, HIDDEN_PROJECTS, isListed, ITINERARY_TYPE, LOCATION_TYPE, projectCode, projectOfTrail, trailsOf,
-} from '../rules.js'
-
-const collections = entityRef('collections')
-const languages = entityRef('languages')
+import { byId, useDataPackage, useI18n } from '@museumwnf/viewer-core'
+import { pick } from '../rules.js'
 
 const TRANSLATED = ['collections', 'countries']
 
 export function useTravels({ languagesToLoad = () => [] } = {}) {
   const pkg = useDataPackage()
-  const config = useSiteConfig()
   const { locale } = useI18n()
   const collectionById = byId('collections')
-  const itemById = byId('items')
 
   watch(
-    () => [...new Set(['en', locale.value, ...languagesToLoad()])],
+    () => [...new Set([locale.value, ...languagesToLoad()])],
     (codes) => Promise.all(codes.flatMap((code) => TRANSLATED.map((entity) => pkg.loadTranslations(entity, code)))),
     { immediate: true },
   )
 
-  const all = computed(() => collections.value ?? [])
-  const hidden = computed(() => config.travels?.hiddenProjects ?? HIDDEN_PROJECTS)
-  /** Every trail, in the package's order. */
-  const trails = computed(() => trailsOf(all.value))
-  /** The trails legacy listed. */
-  const listed = computed(() => trails.value.filter((trail) => isListed(trail, hidden.value)))
+  const travels = computed(() => pkg.manifest.travels ?? {})
+  /** The themes the site lists, each with its slug, style, names and trails. */
+  const themes = computed(() => travels.value.themes ?? [])
+  /** The countries of the listed trails, in the page language's order. */
+  const countries = computed(() => travels.value.countries?.[locale.value] ?? [])
+  /** The countries the menu names. */
+  const menuCountries = computed(() => travels.value.menu_countries?.[locale.value] ?? [])
+  const booksUrl = computed(() => travels.value.books_url ?? null)
 
   /** A collection's texts in the page language (or `code`), `{}` where it has none. */
   const text = (record, code = locale.value) => pkg.translations('collections', code)[record?.id] ?? {}
-  const extra = (record, code) => text(record, code).extra ?? {}
 
+  /** A country's name in the page language. */
   function countryName(id) {
     if (!id) return ''
-    return pkg.translations('countries', locale.value)[id]?.name ?? pkg.translations('countries', 'en')[id]?.name ?? ''
+    return countries.value.find((row) => row.id === id)?.name ?? pkg.translations('countries', locale.value)[id]?.name ?? ''
   }
 
-  function projectName(id) {
-    const names = pkg.manifest.projects?.[id]?.name
-    return names?.[locale.value] ?? names?.en ?? ''
-  }
+  const themeById = (id) => themes.value.find((theme) => theme.id === id) ?? null
+  const themeBySlug = (slug) => themes.value.find((theme) => theme.slug === slug) ?? null
+  /** A theme's name in the page language. */
+  const themeName = (theme) => theme?.names?.[locale.value] ?? ''
+  /** The style a trail's theme is drawn in, '' for the default. */
+  const styleOf = (trail) => themeById(trail?.theme_id)?.style ?? ''
 
-  /** A language's own name, else its code in capitals. */
-  function languageName(code) {
-    const entry = (languages.value ?? []).find((row) => row.code === code)
-    return entry?.names?.[code] ?? entry?.names?.en ?? String(code ?? '').toUpperCase()
-  }
-
-  const itineraries = (trail) => childrenOf(all.value, trail?.id, ITINERARY_TYPE)
-  const locations = (itinerary) => childrenOf(all.value, itinerary?.id, LOCATION_TYPE)
-  const trailProject = (trail) => projectOfTrail(all.value, trail, itemById.value)
-
-  /** The projects legacy's theme select offered: its listed trails', once each, by code. */
-  const projects = computed(() => {
-    const out = new Map()
-    for (const trail of listed.value) {
-      const code = projectCode(trail)
-      if (code && !out.has(code)) out.set(code, { code, id: trailProject(trail) })
-    }
-    return [...out.values()]
-  })
-
-  /** The languages a collection has texts in, among those loaded. */
-  const textLanguages = (record, codes) => codes.filter((code) => Boolean(pkg.translations('collections', code)[record?.id]))
+  /** A collection's children, as the package lists them. */
+  const children = (record) => pick(collectionById.value, record?.child_ids)
+  /** Trails by their ids. */
+  const trails = (ids) => pick(collectionById.value, ids)
 
   return {
     pkg,
-    config,
     locale,
-    collections: all,
     collectionById,
-    itemById,
-    trails,
-    listed,
-    projects,
+    themes,
+    countries,
+    menuCountries,
+    booksUrl,
     text,
-    extra,
     countryName,
-    projectName,
-    languageName,
-    itineraries,
-    locations,
-    trailProject,
-    textLanguages,
+    themeBySlug,
+    themeName,
+    styleOf,
+    children,
+    trails,
   }
 }

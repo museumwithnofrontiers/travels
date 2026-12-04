@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { byId, loadEntities, useDataPackage, useSiteConfig } from '@museumwnf/viewer-core'
+import { loadEntities, useDataPackage, useSiteConfig } from '@museumwnf/viewer-core'
 import { createI18n } from '@museumwnf/viewer-core/i18n'
-import {
-  bookLink, countryCode, galleryOf, inMenu, isListed, itineraryNumber, lines, mainLocations, neighbours, projectCode, TRAVEL_ENTITIES, TravelsShell,
-  travelsConfig, travelsRoutes,
-} from '../../src/index.js'
+import { pick, TRAVEL_ENTITIES, TravelsShell, travelsConfig, travelsRoutes } from '../../src/index.js'
 import { layoutTexts } from './helpers.js'
 import { settle } from './helpers.js'
 
@@ -79,41 +76,19 @@ async function mountSite(path) {
   return { wrapper, router }
 }
 
-describe('the rules legacy printed by', () => {
-  it('reads the project and the itinerary’s number from the keys, and hides GPA', () => {
-    expect(projectCode({ backward_compatibility: 'mwnf3_travels:trail:IAM:tn:1' })).toBe('IAM')
-    expect(itineraryNumber({ backward_compatibility: 'mwnf3_travels:itinerary:IAM:tn:1:IV' })).toBe('IV')
-    expect(isListed({ backward_compatibility: 'mwnf3_travels:trail:GPA:pt:1' })).toBe(false)
-    expect(isListed({ backward_compatibility: 'mwnf3_travels:trail:IAM:pt:1' })).toBe(true)
+describe('what the site decides', () => {
+  it('nothing: it reads no legacy key, and works out no list, number or link', () => {
+    const sources = import.meta.glob('../../src/**/*.{js,vue}', { query: '?raw', import: 'default', eager: true })
+    expect(Object.keys(sources).length).toBeGreaterThan(5)
+    for (const [path, source] of Object.entries(sources)) {
+      expect(source, path).not.toMatch(/backward_compatibility|[.]extra[^a-z_]|[.]sort[(]|localeCompare|split[(]':'[)]/)
+    }
   })
 
-  it('leaves Algeria out of the menu, as legacy’s hand-written menu did', () => {
-    expect(countryCode({ backward_compatibility: 'mwnf3_travels:trail:IAM:dz:1' })).toBe('dz')
-    expect(inMenu({ backward_compatibility: 'mwnf3_travels:trail:IAM:dz:1' })).toBe(false)
-    expect(inMenu({ backward_compatibility: 'mwnf3_travels:trail:IAM:tn:1' })).toBe(true)
-  })
-
-  it('lists main locations once each, alphabetically, and a text’s lines', () => {
-    expect(mainLocations(['TUNIS', 'BIZERTE', 'TUNIS', '', null])).toEqual(['BIZERTE', 'TUNIS'])
-    expect(lines('Jamila Binous  \nNaceur Baklouti\n')).toEqual(['Jamila Binous', 'Naceur Baklouti'])
-  })
-
-  it('finds an itinerary’s neighbours, and links the book in the page’s language', () => {
-    const rows = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
-    expect(neighbours(rows, 'a')).toEqual({ previous: null, next: { id: 'b' } })
-    expect(neighbours(rows, 'b')).toEqual({ previous: { id: 'a' }, next: { id: 'c' } })
-    expect(bookLink({ publications: [{ url: 'https://x.org/publications/#/publication/p' }] }, 'fr')).toBe('https://x.org/publications/#/publication/p/fr')
-    expect(bookLink({ publications: [] }, 'fr')).toBeNull()
-  })
-
-  it('gathers an itinerary’s gallery as legacy did: locations, their monuments, then its own', async () => {
-    const [collections] = await loadEntities(['collections', 'items'])
-    const itinerary = collections.find((c) => c.id === 'tr-it-2')
-    expect(galleryOf(collections, itinerary, byId('items').value).map((p) => [p.url.split('/').pop(), p.caption])).toEqual([
-      ['palace-1.jpg', 'Nejma al-Zahra, great salon.'],
-      ['palace-2.jpg', 'Cloister.'],
-      ['itinerary-2.jpg', 'The itinerary'],
-    ])
+  it('picks records by the ids the package lists, in its order', () => {
+    const byId = new Map([['a', { id: 'a' }], ['b', { id: 'b' }]])
+    expect(pick(byId, ['b', 'missing', 'a'])).toEqual([{ id: 'b' }, { id: 'a' }])
+    expect(pick(byId, undefined)).toEqual([])
   })
 })
 
@@ -124,10 +99,10 @@ describe('the Travels pages', () => {
     expect(wrapper.find('.mwnf-travels-header__title').text().replace(/\s+/g, ' ')).toBe('MWNF Travel')
     const children = wrapper.findAll('.mwnf-travels-menu__children a')
     expect(children.map((a) => [a.text().replace(/\s+/g, ' '), a.attributes('href')])).toEqual([
-      ['Discover Islamic Art (package)', '/trails?project=IAM'],
+      ['Discover Islamic Art (package)', '/trails?theme=discover-islamic-art'],
       ['Tunisia', '/trails?country=c-tn'],
     ])
-    // The Publications site's address, from the trails' book links.
+    // The Publications site's address, the package's `books_url`.
     expect(wrapper.findAll('.mwnf-travels-menu__entry > a')[1].attributes('href')).toBe('https://example.org/publications/')
     // One language: no switcher.
     expect(wrapper.find('.mwnf-travels-menu__language').exists()).toBe(false)
@@ -171,7 +146,7 @@ describe('the Travels pages', () => {
   })
 
   it('lists a theme’s trails with their country', async () => {
-    const { wrapper } = await mountSite('/trails?project=IAM')
+    const { wrapper } = await mountSite('/trails?theme=discover-islamic-art')
     await settle(() => wrapper.find('.mwnf-travels-trails__row').exists())
     expect(wrapper.find('.mwnf-travels-banner__heading').text().replace(/\s+/g, ' ')).toBe('Discover Islamic Art (package)')
     expect(wrapper.find('.mwnf-travels-banner__about').text().replace(/\s+/g, ' ')).toContain('Eleven Exhibition Trails invite you.')
