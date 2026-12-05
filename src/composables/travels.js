@@ -57,10 +57,13 @@ export function useTravels({ languagesToLoad = () => [] } = {}) {
     return countries.value.find((row) => row.id === id)?.name ?? ''
   }
   /**
-   * A trail's country's name in the page language: its text's `country_name`,
-   * else the country's name in the fallback language.
+   * A trail's country's name in the page language: the package's country list
+   * in that language (the country's own record), else its text's
+   * `country_name`, which may be the fallback language's when the trail has
+   * no text in the page language.
    */
-  const trailCountry = (trail) => text(trail).country_name ?? text(trail, FALLBACK_LANGUAGE).country_name ?? ''
+  const trailCountry = (trail) =>
+    countryName(trail?.country_id) || text(trail).country_name || text(trail, FALLBACK_LANGUAGE).country_name || ''
   /** The home page's introduction: the Travels root's, '' where it has none. */
   const homeIntro = computed(() => text({ id: travels.value.root_id }).introduction ?? '')
 
