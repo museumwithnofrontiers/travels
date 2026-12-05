@@ -34,7 +34,7 @@ const rows = computed(() => data.trails((country.value ? countryEntry.value : th
     cover: trail.cover_url,
     title: own.title ?? '',
     subtitle: own.subtitle ?? '',
-    country: data.countryName(trail.country_id),
+    country: data.trailCountry(trail),
     region: own.region ?? '',
     available: (trail.book_languages ?? []).map((row) => row.label),
     locations: own.main_locations ?? [],

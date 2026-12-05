@@ -37,7 +37,7 @@ const tabs = computed(() => [
 const crumbs = computed(() => [
   { text: t('travels.nav.home'), to: { name: 'home' } },
   { text: t('travels.nav.exhibitionTrails'), to: { name: 'home' } },
-  { text: data.countryName(trail.value?.country_id), to: { name: 'trails', query: { country: trail.value?.country_id } } },
+  { text: data.trailCountry(trail.value), to: { name: 'trails', query: { country: trail.value?.country_id } } },
   { text: text.value.title ?? '' },
 ])
 
@@ -60,7 +60,7 @@ function back() {
     <p v-if="!trail" class="mwnf-travels__empty">{{ t('core.detail.notFound') }}</p>
     <template v-else>
       <div class="mwnf-travels-banner mwnf-travels-banner--trails">
-        <TrailHeader :trail="trail" :text="text" :heading="data.countryName(trail.country_id)" :crumbs="crumbs" />
+        <TrailHeader :trail="trail" :text="text" :heading="data.trailCountry(trail)" :crumbs="crumbs" />
       </div>
       <div class="mwnf-travels-content">
         <div class="mwnf-travels-content__head">

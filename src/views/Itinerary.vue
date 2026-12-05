@@ -39,7 +39,7 @@ const tabs = computed(() => [
 const crumbs = computed(() => [
   { text: t('travels.nav.home'), to: { name: 'home' } },
   { text: t('travels.nav.exhibitionTrails'), to: { name: 'home' } },
-  { text: data.countryName(trail.value?.country_id), to: { name: 'trails', query: { country: trail.value?.country_id } } },
+  { text: data.trailCountry(trail.value), to: { name: 'trails', query: { country: trail.value?.country_id } } },
   { text: trailText.value.title ?? '', to: { name: 'trail', params: { id: trail.value?.id ?? '' }, query: { tab: 'its' } } },
   { text: `${t('travels.itinerary.label')} ${heading.value.number}` },
 ])
@@ -63,7 +63,7 @@ const html = (value) => (value ? renderBlock(String(value), { breaks: true }) : 
     <p v-if="!itinerary || !trail" class="mwnf-travels__empty">{{ t('core.detail.notFound') }}</p>
     <template v-else>
       <div class="mwnf-travels-banner mwnf-travels-banner--trails">
-        <TrailHeader :trail="trail" :text="trailText" :heading="data.countryName(trail.country_id)" :crumbs="crumbs" :itinerary="heading" :theme="theme" />
+        <TrailHeader :trail="trail" :text="trailText" :heading="data.trailCountry(trail)" :crumbs="crumbs" :itinerary="heading" :theme="theme" />
       </div>
       <div class="mwnf-travels-content">
         <div class="mwnf-travels-content__neighbours">

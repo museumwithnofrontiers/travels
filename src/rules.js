@@ -5,8 +5,8 @@
 // says itself (inventory-app pass 1, travels-data-package.md, "the display
 // stage"): the pages only show the package's fields.
 
-/** The entities every Travels page reads. */
-export const TRAVEL_ENTITIES = ['collections', 'items', 'countries', 'languages']
+/** The entities every Travels page reads: the collection tree alone (its texts carry the rest). */
+export const TRAVEL_ENTITIES = ['collections']
 
 export const TRAIL_TYPE = 'exhibition trail'
 export const ITINERARY_TYPE = 'itinerary'

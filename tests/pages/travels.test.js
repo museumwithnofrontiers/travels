@@ -61,7 +61,7 @@ const texts = {
 async function mountSite(path) {
   await loadEntities(TRAVEL_ENTITIES)
   const pkg = useDataPackage()
-  await Promise.all(['collections', 'countries'].map((entity) => pkg.loadTranslations(entity, 'en')))
+  await pkg.loadTranslations('collections', 'en')
   useSiteConfig().languages = ['en']
   const i18n = createI18n({ locale: 'en', messages: { en: texts } })
   const router = createRouter({ history: createMemoryHistory(), routes: travelsRoutes() })
@@ -114,7 +114,9 @@ describe('the Travels pages', () => {
     const { wrapper, router } = await mountSite('/')
     expect(wrapper.find('.mwnf-travels-home__heading').text().replace(/\s+/g, ' ')).toBe('Exhibition Trails')
     expect(wrapper.find('.mwnf-travels-crumbs').text().replace(/\s+/g, ' ')).toBe('Home > Exhibition Trails')
-    expect(wrapper.find('.mwnf-travels-home__about').text().replace(/\s+/g, ' ')).toContain('MWNF Exhibition Trails: discover artefacts.')
+    // The Travels root's introduction (the package's `root_id`), not the built-in text.
+    expect(wrapper.find('.mwnf-travels-home__about').text().replace(/\s+/g, ' ')).toContain('Exhibition Trails, from the root’s own text.')
+    expect(wrapper.find('.mwnf-travels-home__about').text()).not.toContain('discover artefacts')
     const [countries, themes] = wrapper.findAll('.mwnf-travels-home select')
     expect(countries.findAll('option').map((o) => o.text().replace(/\s+/g, ' '))).toEqual(['Select Country', 'Tunisia'])
     expect(themes.findAll('option').map((o) => o.text().replace(/\s+/g, ' '))).toEqual(['Select Theme', 'Discover Islamic Art (package)'])
@@ -234,7 +236,11 @@ describe('travelsConfig', () => {
       ['home', '/'], ['trails', '/trails'], ['trail', '/trail/:id'], ['itinerary', '/itinerary/:id'],
     ])
     expect(config.shell).toBe(TravelsShell)
-    expect(config.languages).toEqual(['en'])
+    // The package's declared site languages and their labels, as they are.
+    expect(config.languages).toEqual(['fr', 'en', 'de'])
+    expect(config.navigation.languages).toEqual([
+      { code: 'fr', label: 'Français' }, { code: 'en', label: 'English' }, { code: 'de', label: 'Deutsch' },
+    ])
     for (const route of config.extraViews) expect(route.meta.entities).toEqual(TRAVEL_ENTITIES)
   })
 })

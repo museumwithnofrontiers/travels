@@ -12,9 +12,9 @@
 // rebuilt (inventory-app#2515), so they are not drawn. The footer under the
 // frame is this site's own; legacy had none.
 //
-// `navigation.languages` is `languageLabels(languages)`; `travels.books`
-// may name the Publications site's address (the package's `books_url`
-// otherwise), `travels.portal` the portal's.
+// `navigation.languages` is the package's site languages with their labels;
+// `travels.books` may name the Publications site's address (the package's
+// `books_url` otherwise), `travels.portal` the portal's.
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { mwnfLinks, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
@@ -34,9 +34,7 @@ const data = useTravels()
 
 const portal = computed(() => config.travels?.portal ?? mwnfLinks.portal)
 // The Publications site, where the trails' books are.
-const books = computed(() => {
-  return config.travels?.books ?? data.booksUrl.value ?? 'https://books.museumwnf.org'
-})
+const books = computed(() => config.travels?.books ?? data.booksUrl.value ?? null)
 const year = new Date().getFullYear()
 
 // A theme's list of trails is drawn in its project's colours.
@@ -70,7 +68,7 @@ const multilingual = computed(() => props.languages.length > 1)
                 </li>
               </ul>
             </li>
-            <li class="mwnf-travels-menu__entry"><a :href="books">{{ t('travels.header.books') }}</a></li>
+            <li v-if="books" class="mwnf-travels-menu__entry"><a :href="books">{{ t('travels.header.books') }}</a></li>
           </ul>
         </nav>
         <RouterLink class="mwnf-travels-header__title" :to="{ name: 'home' }" :title="t('travels.header.homeTip')">{{ t('travels.header.title') }}</RouterLink>

@@ -23,6 +23,7 @@
     ],
     "countries": { "en": [{ "id": "c-tn", "name": "Tunisia", "trail_ids": ["tr-trail"] }] },
     "menu_countries": { "en": [{ "id": "c-tn", "name": "Tunisia", "trail_ids": ["tr-trail"] }] },
-    "books_url": "https://example.org/publications/"
+    "books_url": "https://example.org/publications/",
+    "root_id": "tr-root"
   }
 }
