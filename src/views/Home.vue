@@ -32,7 +32,7 @@ function open(key, value) {
     </div>
     <div class="mwnf-travels-home__about">
       <p class="mwnf-travels-home__about-heading">{{ t('travels.home.about') }}</p>
-      <p>{{ t('travels.home.intro') }}</p>
+      <p>{{ data.homeIntro.value || t('travels.home.intro') }}</p>
     </div>
     <div class="mwnf-travels-home__selects">
       <label class="mwnf-travels-home__select">

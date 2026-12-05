@@ -1,13 +1,13 @@
 // The Travels package, read through viewer-core's data layer: the collection
 // tree (trails, itineraries, locations), their texts in the languages a page
 // shows, and the package's `travels` block (its themes, its countries, the
-// Publications site's address). Every list comes from the package, in its
+// Publications site's address, its root). Every list comes from the package, in its
 // order: nothing is filtered, sorted or worked out here.
 import { computed, watch } from 'vue'
 import { byId, useDataPackage, useI18n } from '@museumwnf/viewer-core'
 import { pick } from '../rules.js'
 
-const TRANSLATED = ['collections', 'countries']
+const TRANSLATED = ['collections']
 
 export function useTravels({ languagesToLoad = () => [] } = {}) {
   const pkg = useDataPackage()
@@ -32,11 +32,15 @@ export function useTravels({ languagesToLoad = () => [] } = {}) {
   /** A collection's texts in the page language (or `code`), `{}` where it has none. */
   const text = (record, code = locale.value) => pkg.translations('collections', code)[record?.id] ?? {}
 
-  /** A country's name in the page language. */
+  /** A listed country's name in the page language. */
   function countryName(id) {
     if (!id) return ''
-    return countries.value.find((row) => row.id === id)?.name ?? pkg.translations('countries', locale.value)[id]?.name ?? ''
+    return countries.value.find((row) => row.id === id)?.name ?? ''
   }
+  /** A trail's country's name in the page language: its text's `country_name`. */
+  const trailCountry = (trail) => text(trail).country_name ?? ''
+  /** The home page's introduction: the Travels root's, '' where it has none. */
+  const homeIntro = computed(() => text({ id: travels.value.root_id }).introduction ?? '')
 
   const themeById = (id) => themes.value.find((theme) => theme.id === id) ?? null
   const themeBySlug = (slug) => themes.value.find((theme) => theme.slug === slug) ?? null
@@ -60,6 +64,8 @@ export function useTravels({ languagesToLoad = () => [] } = {}) {
     booksUrl,
     text,
     countryName,
+    trailCountry,
+    homeIntro,
     themeBySlug,
     themeName,
     styleOf,

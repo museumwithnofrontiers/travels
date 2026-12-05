@@ -1,6 +1,6 @@
 // What the Travels site's `dataset.config.js` declares, built once here:
 // its routes and its whole configuration (inventory-app#2543).
-import { languageLabels, offeredLanguages, sectionMeta, useDataPackage } from '@museumwnf/viewer-core'
+import { sectionMeta, useDataPackage } from '@museumwnf/viewer-core'
 import Home from './views/Home.vue'
 import Itinerary from './views/Itinerary.vue'
 import { TRAVEL_ENTITIES } from './rules.js'
@@ -52,9 +52,11 @@ export function travelsRoutes(meta = sectionMeta()) {
  */
 export function travelsConfig({ datasetPackage, origin, siteName, chrome = {}, travels = {} }) {
   const { manifest } = useDataPackage()
-  // The languages the trails' texts are in: legacy's trail pages were drawn
-  // in the trail's language, labels and texts alike.
-  const languages = offeredLanguages({ entity: 'collections' })
+  // The languages the package declares for the site (`site.languages`, the
+  // languages of the trails' texts), each with its label: nothing is worked
+  // out here or in viewer-core.
+  const declared = (manifest.site?.languages ?? []).filter((entry) => entry?.code)
+  const languages = declared.map((entry) => entry.code)
   return {
     datasetPackage,
     siteName: manifest.site?.names?.en ?? siteName ?? datasetPackage,
@@ -64,7 +66,7 @@ export function travelsConfig({ datasetPackage, origin, siteName, chrome = {}, t
     chrome,
     travels,
     shell: Shell,
-    navigation: { languages: languageLabels(languages) },
+    navigation: { languages: declared.map(({ code, label }) => ({ code, label: label || code })) },
     views: { home: Home },
     extraViews: travelsRoutes(sectionMeta()),
     legacyRoutes: [],
