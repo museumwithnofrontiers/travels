@@ -222,6 +222,21 @@ describe('the Travels pages', () => {
     wrapper.unmount()
   })
 
+  it('draws an itinerary’s introduction, the text legacy showed, before its description', async () => {
+    const { wrapper } = await mountSite('/itinerary/tr-it-1')
+    await settle(() => wrapper.find('.mwnf-travels-content__prose').exists())
+    expect(wrapper.find('.mwnf-travels-content__prose').text().replace(/\s+/g, ' ')).toBe('The medina, as the itinerary introduces it.')
+    wrapper.unmount()
+  })
+
+  it('captions a picture with no caption in any language with its alt text', async () => {
+    const { wrapper } = await mountSite('/itinerary/tr-it-2?tab=vl')
+    await settle(() => wrapper.find('.mwnf-travels-gallery__thumb').exists())
+    await wrapper.findAll('.mwnf-travels-gallery__thumb')[2].trigger('mouseover')
+    expect(wrapper.find('.mwnf-travels-gallery__caption').text().replace(/\s+/g, ' ')).toBe('The itinerary')
+    wrapper.unmount()
+  })
+
   it('says when a trail does not exist', async () => {
     const { wrapper } = await mountSite('/trail/nope')
     expect(wrapper.find('.mwnf-travels-trail').text().replace(/\s+/g, ' ')).toBe('This record does not exist.')

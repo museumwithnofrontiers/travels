@@ -3,14 +3,14 @@
 // breadcrumbs, the trail's band with "ITINERARY <n>: <title>", the
 // "Previous Itinerary | Next Itinerary" links, and one of its tabs (`?tab=`,
 // legacy's `fl`): "About this Itinerary" (`des`, the default: the
-// description) or "View Image Gallery" (`vl`: the picture, its caption, and
+// itinerary's introduction, the text legacy showed, else its description) or "View Image Gallery" (`vl`: the picture, its caption, and
 // every picture of the itinerary's locations and monuments as thumbnails —
 // hovering one shows it, as legacy's showImage() did). Legacy's other tabs
 // (Related Tours, and the "AVAILABLE SOON" events, walks, accommodation,
 // food and contacts) belong to the tours, which are not rebuilt.
 import { computed, ref, watch } from 'vue'
 import { renderBlock, useI18n } from '@museumwnf/viewer-core'
-import { useTravels } from '../composables/travels.js'
+import { FALLBACK_LANGUAGE, useTravels } from '../composables/travels.js'
 import { ITINERARY_TABS } from '../rules.js'
 import SeeAlso from '../components/SeeAlso.vue'
 import TrailHeader from '../components/TrailHeader.vue'
@@ -47,8 +47,10 @@ const crumbs = computed(() => [
 const around = computed(() => ({ previous: itinerary.value?.previous_id ?? null, next: itinerary.value?.next_id ?? null }))
 const link = (id) => (id ? { name: 'itinerary', params: { id }, query: { tab: current.value } } : null)
 
-// The package's gallery, each picture's caption in the page language.
-const pictures = computed(() => (itinerary.value?.gallery ?? []).map((row) => ({ url: row.url, caption: row.captions?.[locale.value] ?? '' })))
+// The package's gallery, each picture's caption in the page language, else
+// its caption in the fallback language, else the image's alt text.
+const captionOf = (row) => row.captions?.[locale.value] ?? row.captions?.[FALLBACK_LANGUAGE] ?? row.alt_text ?? ''
+const pictures = computed(() => (itinerary.value?.gallery ?? []).map((row) => ({ url: row.url, caption: captionOf(row) })))
 const shown = ref(0)
 watch(() => props.id, () => { shown.value = 0 })
 const picture = computed(() => pictures.value[shown.value] ?? pictures.value[0] ?? null)
@@ -99,7 +101,7 @@ const html = (value) => (value ? renderBlock(String(value), { breaks: true }) : 
 
         <template v-else>
           <h2>{{ t('travels.trail.description') }}</h2>
-          <div class="mwnf-travels-content__prose" v-html="html(own.description)"></div>
+          <div class="mwnf-travels-content__prose" v-html="html(own.introduction || own.description)"></div>
         </template>
       </div>
     </template>
