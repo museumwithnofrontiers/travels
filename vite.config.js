@@ -9,6 +9,9 @@ import { defineViewerConfig } from '@museumwnf/viewer-core/vite'
 const viewerConfig = defineViewerConfig({
   dataPackage: '@museumwnf/travels-data',
   plugins: [vue()],
+  // A 404.html that is the site itself, so a legacy address opens its page
+  // once travels.museumwnf.org points here (dataset.config.js `legacyHost`).
+  notFoundPage: true,
 })
 
 export default defineConfig({

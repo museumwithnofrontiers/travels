@@ -50,7 +50,7 @@ export function travelsRoutes(meta = sectionMeta()) {
  *   export default travelsConfig({ datasetPackage: '@museumwnf/travels-data',
  *     origin: 'https://museumwithnofrontiers.github.io/travels' })
  */
-export function travelsConfig({ datasetPackage, origin, siteName, chrome = {}, travels = {} }) {
+export function travelsConfig({ datasetPackage, origin, legacyHost, siteName, chrome = {}, travels = {} }) {
   const { manifest } = useDataPackage()
   // The languages the package declares for the site (`site.languages`, the
   // languages of the trails' texts), each with its label: nothing is worked
@@ -60,7 +60,7 @@ export function travelsConfig({ datasetPackage, origin, siteName, chrome = {}, t
   return {
     datasetPackage,
     siteName: manifest.site?.names?.en ?? siteName ?? datasetPackage,
-    site: { origin },
+    site: { origin, ...(legacyHost ? { legacyHost } : {}) },
     features: { entities: [] },
     languages,
     chrome,

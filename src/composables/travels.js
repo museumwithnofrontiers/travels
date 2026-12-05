@@ -8,6 +8,11 @@ import { byId, useDataPackage, useI18n } from '@museumwnf/viewer-core'
 import { pick } from '../rules.js'
 
 const TRANSLATED = ['collections']
+/**
+ * The language a missing text falls back to, as a whole record, at runtime
+ * (Inventory Principles): the package fills in nothing from another language.
+ */
+export const FALLBACK_LANGUAGE = 'en'
 
 export function useTravels({ languagesToLoad = () => [] } = {}) {
   const pkg = useDataPackage()
@@ -15,7 +20,7 @@ export function useTravels({ languagesToLoad = () => [] } = {}) {
   const collectionById = byId('collections')
 
   watch(
-    () => [...new Set([locale.value, ...languagesToLoad()])],
+    () => [...new Set([locale.value, FALLBACK_LANGUAGE, ...languagesToLoad()])],
     (codes) => Promise.all(codes.flatMap((code) => TRANSLATED.map((entity) => pkg.loadTranslations(entity, code)))),
     { immediate: true },
   )
@@ -23,29 +28,46 @@ export function useTravels({ languagesToLoad = () => [] } = {}) {
   const travels = computed(() => pkg.manifest.travels ?? {})
   /** The themes the site lists, each with its slug, style, names and trails. */
   const themes = computed(() => travels.value.themes ?? [])
+  /**
+   * A per-language list of countries in the page language, each country with
+   * no name there named as in the fallback language (the country's record).
+   */
+  const countryList = (perLanguage) => {
+    const fallback = perLanguage?.[FALLBACK_LANGUAGE] ?? []
+    const rows = perLanguage?.[locale.value] ?? fallback
+    return rows.map((row) => (row.name ? row : { ...row, name: fallback.find((other) => other.id === row.id)?.name ?? '' }))
+  }
   /** The countries of the listed trails, in the page language's order. */
-  const countries = computed(() => travels.value.countries?.[locale.value] ?? [])
+  const countries = computed(() => countryList(travels.value.countries))
   /** The countries the menu names. */
-  const menuCountries = computed(() => travels.value.menu_countries?.[locale.value] ?? [])
+  const menuCountries = computed(() => countryList(travels.value.menu_countries))
   const booksUrl = computed(() => travels.value.books_url ?? null)
 
-  /** A collection's texts in the page language (or `code`), `{}` where it has none. */
-  const text = (record, code = locale.value) => pkg.translations('collections', code)[record?.id] ?? {}
+  /**
+   * A collection's texts in the page language (or `code`); where it has none
+   * there, its whole text in the fallback language; `{}` where it has neither.
+   * Fields are never mixed from two languages.
+   */
+  const text = (record, code = locale.value) =>
+    (record?.id ? pkg.tr('collections', record.id, code, FALLBACK_LANGUAGE) : null) ?? {}
 
   /** A listed country's name in the page language. */
   function countryName(id) {
     if (!id) return ''
     return countries.value.find((row) => row.id === id)?.name ?? ''
   }
-  /** A trail's country's name in the page language: its text's `country_name`. */
-  const trailCountry = (trail) => text(trail).country_name ?? ''
+  /**
+   * A trail's country's name in the page language: its text's `country_name`,
+   * else the country's name in the fallback language.
+   */
+  const trailCountry = (trail) => text(trail).country_name ?? text(trail, FALLBACK_LANGUAGE).country_name ?? ''
   /** The home page's introduction: the Travels root's, '' where it has none. */
   const homeIntro = computed(() => text({ id: travels.value.root_id }).introduction ?? '')
 
   const themeById = (id) => themes.value.find((theme) => theme.id === id) ?? null
   const themeBySlug = (slug) => themes.value.find((theme) => theme.slug === slug) ?? null
   /** A theme's name in the page language. */
-  const themeName = (theme) => theme?.names?.[locale.value] ?? ''
+  const themeName = (theme) => theme?.names?.[locale.value] ?? theme?.names?.[FALLBACK_LANGUAGE] ?? ''
   /** The style a trail's theme is drawn in, '' for the default. */
   const styleOf = (trail) => themeById(trail?.theme_id)?.style ?? ''
 

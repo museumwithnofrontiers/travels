@@ -313,9 +313,8 @@
       },
       {
         "url": "https://inventory.example.org/pub/itinerary-2.jpg",
-        "captions": {
-          "en": "The itinerary"
-        }
+        "captions": {},
+        "alt_text": "The itinerary"
       }
     ],
     "cover_url": "https://inventory.example.org/pub/palace-1.jpg"

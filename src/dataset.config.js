@@ -14,4 +14,12 @@ export default travelsConfig({
   // Pages address, the same repository segment vite.config.js's `base` puts
   // in the build's base path, so the two change together, and with the domain.
   origin: 'https://museumwithnofrontiers.github.io/travels',
+
+  // The legacy host this site replaces: once travels.museumwnf.org points
+  // here, an old address (`/travel_et_itenary.php?id=…`) opens the page it
+  // names, from viewer-core's fixed list of legacy addresses
+  // (`openLegacyAddress`, with the build's 404 page from vite.config.js).
+  // Until then it does nothing. (Read from its address: a bare `a.b.c`
+  // string reads as a text key to the texts check.)
+  legacyHost: new URL('https://travels.museumwnf.org').host,
 })
