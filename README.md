@@ -20,6 +20,7 @@ viewer-layout's shared stylesheet, and nothing else of the platform.
 | `src/views/` | the pages: home, a country's or theme's trails, a trail, an itinerary |
 | `src/components/` | the page in the panel and its cream left column (`TravelsPage`), See Also, the breadcrumbs, a trail's band with its book |
 | `src/composables/travels.js` | the records the pages read |
+| `src/legacyAddresses.js`, `src/legacyPaths.js` | legacy travels.museumwnf.org's addresses and the pages they open, from the site's own list (regenerate with `node scripts/legacy-paths.mjs` after a data release that adds trails or itineraries); active once the legacy host points here |
 | `src/rules.js` | legacy's rules: which trails show, galleries, neighbours |
 | `src/styles/travels.css` | the pages' styles, in legacy's default colours and in the yellow of its Islamic Art trails |
 | `theme/assets/legacy/` | legacy's frame pictures, byte for byte, with their sources and hashes (`SOURCES.json`, checked by `tests/assets.test.js`) |

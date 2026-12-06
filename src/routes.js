@@ -60,7 +60,11 @@ export function travelsConfig({ datasetPackage, origin, legacyHost, siteName, ch
   return {
     datasetPackage,
     siteName: manifest.site?.names?.en ?? siteName ?? datasetPackage,
-    site: { origin, ...(legacyHost ? { legacyHost } : {}) },
+    // The legacy host stays out of `site`: the site opens its old addresses
+    // itself, from its own list (src/legacyAddresses.js, main.js), and
+    // viewer-core's shared table is not used (pass 8, N8).
+    site: { origin },
+    oldAddresses: { origin, ...(legacyHost ? { legacyHost } : {}) },
     features: { entities: [] },
     languages,
     chrome,

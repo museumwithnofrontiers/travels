@@ -17,8 +17,9 @@ export default travelsConfig({
 
   // The legacy host this site replaces: once travels.museumwnf.org points
   // here, an old address (`/travel_et_itenary.php?id=…`) opens the page it
-  // names, from viewer-core's fixed list of legacy addresses
-  // (`openLegacyAddress`, with the build's 404 page from vite.config.js).
+  // names, from this site's own fixed list (src/legacyPaths.js, regenerated
+  // with scripts/legacy-paths.mjs; src/legacyAddresses.js), with the build's
+  // 404 page from vite.config.js.
   // Until then it does nothing. (Read from its address: a bare `a.b.c`
   // string reads as a text key to the texts check.)
   legacyHost: new URL('https://travels.museumwnf.org').host,
