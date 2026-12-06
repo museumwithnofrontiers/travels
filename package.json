@@ -15,7 +15,7 @@
     "namespace": "trails"
   },
   "dependencies": {
-    "@museumwnf/travels-data": "^1.0.13",
+    "@museumwnf/travels-data": "^1.0.14",
     "@museumwnf/viewer-core": "^2.33.0",
     "@museumwnf/viewer-i18n": "^7.1.0",
     "@museumwnf/viewer-layout": "^3.95.0",
