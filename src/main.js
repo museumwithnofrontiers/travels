@@ -6,6 +6,11 @@ import '../theme/tokens.css'
 import '../theme/overrides.css'
 import './styles/site.css'
 import config from './dataset.config.js'
+import { openOldAddress } from './legacyAddresses.js'
+
+// An old link to travels.museumwnf.org opens the page it names, from this
+// site's own list, before the router starts.
+openOldAddress(config.oldAddresses)
 
 // Every locales/<lang>.json holds this website's own texts, and may overload
 // any entry it receives. Local wins — that is the only merge rule there is.
