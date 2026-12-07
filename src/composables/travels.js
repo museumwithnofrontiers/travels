@@ -5,7 +5,7 @@
 // order: nothing is filtered, sorted or worked out here.
 import { computed, watch } from 'vue'
 import { byId, useDataPackage, useI18n } from '@museumwnf/viewer-core'
-import { pick } from '../rules.js'
+import { inLanguage, pick } from '../rules.js'
 
 const TRANSLATED = ['collections']
 /**
@@ -51,6 +51,17 @@ export function useTravels({ languagesToLoad = () => [] } = {}) {
   const text = (record, code = locale.value) =>
     (record?.id ? pkg.tr('collections', record.id, code, FALLBACK_LANGUAGE) : null) ?? {}
 
+  /**
+   * A trail's or an itinerary's main picture in the page language (M4): its
+   * text's `cover_url` (the picture made for that language, or of every
+   * language), else the fallback language's (whole-record fallback), else the
+   * record's `cover_url` (the only one before M4).
+   */
+  const coverOf = (record) =>
+    text(record).cover_url || text(record, FALLBACK_LANGUAGE).cover_url || record?.cover_url || null
+  /** The pictures of `rows` the page language shows, by whole record (M4). */
+  const picturesIn = (rows) => inLanguage(rows, locale.value, FALLBACK_LANGUAGE)
+
   /** A listed country's name in the page language. */
   function countryName(id) {
     if (!id) return ''
@@ -88,6 +99,8 @@ export function useTravels({ languagesToLoad = () => [] } = {}) {
     menuCountries,
     booksUrl,
     text,
+    coverOf,
+    picturesIn,
     countryName,
     trailCountry,
     homeIntro,

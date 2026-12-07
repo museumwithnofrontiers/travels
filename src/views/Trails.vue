@@ -31,7 +31,7 @@ const rows = computed(() => data.trails((country.value ? countryEntry.value : th
   const own = data.text(trail)
   return {
     id: trail.id,
-    cover: trail.cover_url,
+    cover: data.coverOf(trail),
     title: own.title ?? '',
     subtitle: own.subtitle ?? '',
     country: data.trailCountry(trail),

@@ -43,7 +43,7 @@ const crumbs = computed(() => [
 
 const itineraries = computed(() => data.children(trail.value).map((itinerary) => {
   const own = data.text(itinerary)
-  return { id: itinerary.id, number: itinerary.number, title: own.title ?? '', picture: itinerary.cover_url, locations: own.location_names ?? [] }
+  return { id: itinerary.id, number: itinerary.number, title: own.title ?? '', picture: data.coverOf(itinerary), locations: own.location_names ?? [] }
 }))
 const credits = computed(() => text.value.credits ?? { curators: [], photographers: [] })
 
@@ -60,7 +60,7 @@ function back() {
     <p v-if="!trail" class="mwnf-travels__empty">{{ t('core.detail.notFound') }}</p>
     <template v-else>
       <div class="mwnf-travels-banner mwnf-travels-banner--trails">
-        <TrailHeader :trail="trail" :text="text" :heading="data.trailCountry(trail)" :crumbs="crumbs" />
+        <TrailHeader :trail="trail" :text="text" :cover="data.coverOf(trail)" :heading="data.trailCountry(trail)" :crumbs="crumbs" />
       </div>
       <div class="mwnf-travels-content">
         <div class="mwnf-travels-content__head">

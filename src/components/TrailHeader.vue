@@ -7,11 +7,14 @@
 // page on the Publications site in the page's language (the package's
 // `book_url`). `theme` draws the
 // book's box in the project's colour, as legacy's itinerary page did.
+import { computed } from 'vue'
 import { useI18n } from '@museumwnf/viewer-core'
 import Crumbs from './TravelsCrumbs.vue'
 
-defineProps({
+const props = defineProps({
   trail: { type: Object, required: true },
+  /** The trail's book cover in the page language (`useTravels().coverOf`); the trail's `cover_url` when not given. */
+  cover: { type: String, default: null },
   text: { type: Object, default: () => ({}) },
   heading: { type: String, default: '' },
   crumbs: { type: Array, default: () => [] },
@@ -19,6 +22,7 @@ defineProps({
   theme: { type: String, default: '' },
 })
 const { t } = useI18n()
+const picture = computed(() => props.cover || props.trail.cover_url || null)
 </script>
 
 <template>
@@ -36,9 +40,9 @@ const { t } = useI18n()
       </div>
     </div>
     <div class="mwnf-travels-detail-band__book" :class="theme && `mwnf-travels-detail-band__book--${theme}`">
-      <template v-if="trail.cover_url">
-        <a v-if="text.book_url" :href="text.book_url" target="_blank" rel="noopener"><img :src="trail.cover_url" alt=""></a>
-        <img v-else :src="trail.cover_url" alt="">
+      <template v-if="picture">
+        <a v-if="text.book_url" :href="text.book_url" target="_blank" rel="noopener"><img :src="picture" alt=""></a>
+        <img v-else :src="picture" alt="">
       </template>
       <span class="mwnf-travels-detail-band__book-label">{{ t('travels.trail.travelBook') }}</span>
     </div>

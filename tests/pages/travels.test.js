@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { loadEntities, useDataPackage, useSiteConfig } from '@museumwnf/viewer-core'
 import { createI18n } from '@museumwnf/viewer-core/i18n'
-import { pick, TRAVEL_ENTITIES, TravelsShell, travelsConfig, travelsRoutes } from '../../src/index.js'
+import { inLanguage, pick, TRAVEL_ENTITIES, TravelsShell, travelsConfig, travelsRoutes } from '../../src/index.js'
 import { layoutTexts } from './helpers.js'
 import { settle } from './helpers.js'
 
@@ -90,6 +90,19 @@ describe('what the site decides', () => {
     expect(pick(byId, ['b', 'missing', 'a'])).toEqual([{ id: 'b' }, { id: 'a' }])
     expect(pick(byId, undefined)).toEqual([])
   })
+
+  it('shows the pictures of every language and those made for the page language, by whole record (M4)', () => {
+    const rows = [{ url: 'all' }, { url: 'de', language: 'de' }, { url: 'en', language: 'en' }, { url: 'none', language: null }]
+    const urls = (list) => list.map((row) => row.url)
+    expect(urls(inLanguage(rows, 'de', 'en'))).toEqual(['all', 'de', 'none'])
+    // No picture made for French: the fallback language's, as a whole record.
+    expect(urls(inLanguage(rows, 'fr', 'en'))).toEqual(['all', 'en', 'none'])
+    // Neither: only those of every language.
+    expect(urls(inLanguage([{ url: 'all' }, { url: 'de', language: 'de' }], 'fr', 'en'))).toEqual(['all'])
+    // Today's package: no `language` anywhere, every picture shows.
+    expect(urls(inLanguage([{ url: 'a' }, { url: 'b' }], 'fr', 'en'))).toEqual(['a', 'b'])
+    expect(inLanguage(undefined, 'en', 'en')).toEqual([])
+  })
 })
 
 describe('the Travels pages', () => {
@@ -174,6 +187,8 @@ describe('the Travels pages', () => {
     expect(rows[0].text().replace(/\s+/g, ' ')).toContain('The Medina >>')
     expect(rows[0].text().replace(/\s+/g, ' ')).toContain('Main locations visited: TUNIS')
     expect(rows[0].find('img').attributes('src')).toContain('medina-1.jpg')
+    // M4: tr-it-2's English text names its sketch made for English; tr-it-1 has none (the record's).
+    expect(rows[1].find('img').attributes('src')).toContain('sketch-en.jpg')
     expect(rows[1].findAll('a').map((a) => a.attributes('href'))).toEqual(['/itinerary/tr-it-2?tab=des', '/itinerary/tr-it-2?tab=vl'])
     expect(rows[1].text().replace(/\s+/g, ' ')).toContain('Main locations visited: SIDI BOU SAID, THE MARSA')
     wrapper.unmount()
@@ -213,7 +228,9 @@ describe('the Travels pages', () => {
     expect(wrapper.find('.mwnf-travels-gallery__picture').attributes('src')).toContain('palace-1.jpg')
     expect(wrapper.find('.mwnf-travels-gallery__caption').text().replace(/\s+/g, ' ')).toBe('Nejma al-Zahra, great salon.')
     const thumbs = wrapper.findAll('.mwnf-travels-gallery__thumb')
-    expect(thumbs).toHaveLength(3)
+    // M4: the sketch made for English shows, the one made for French does not.
+    expect(thumbs).toHaveLength(4)
+    expect(thumbs.map((thumb) => thumb.find('img').attributes('src')).filter((src) => src.includes('sketch'))).toEqual(['https://inventory.example.org/pub/sketch-en.jpg'])
     await thumbs[1].trigger('mouseover')
     expect(wrapper.find('.mwnf-travels-gallery__picture').attributes('src')).toContain('palace-2.jpg')
     expect(wrapper.find('.mwnf-travels-gallery__caption').text().replace(/\s+/g, ' ')).toBe('Cloister.')
