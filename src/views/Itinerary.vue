@@ -47,10 +47,11 @@ const crumbs = computed(() => [
 const around = computed(() => ({ previous: itinerary.value?.previous_id ?? null, next: itinerary.value?.next_id ?? null }))
 const link = (id) => (id ? { name: 'itinerary', params: { id }, query: { tab: current.value } } : null)
 
-// The package's gallery, each picture's caption in the page language, else
+// The package's gallery, the pictures the page language shows (those of every
+// language and those made for it, by whole record: M4), each picture's caption in the page language, else
 // its caption in the fallback language, else the image's alt text.
 const captionOf = (row) => row.captions?.[locale.value] ?? row.captions?.[FALLBACK_LANGUAGE] ?? row.alt_text ?? ''
-const pictures = computed(() => (itinerary.value?.gallery ?? []).map((row) => ({ url: row.url, caption: captionOf(row) })))
+const pictures = computed(() => data.picturesIn(itinerary.value?.gallery).map((row) => ({ url: row.url, caption: captionOf(row) })))
 const shown = ref(0)
 watch(() => props.id, () => { shown.value = 0 })
 const picture = computed(() => pictures.value[shown.value] ?? pictures.value[0] ?? null)
@@ -65,7 +66,7 @@ const html = (value) => (value ? renderBlock(String(value), { breaks: true }) : 
     <p v-if="!itinerary || !trail" class="mwnf-travels__empty">{{ t('core.detail.notFound') }}</p>
     <template v-else>
       <div class="mwnf-travels-banner mwnf-travels-banner--trails">
-        <TrailHeader :trail="trail" :text="trailText" :heading="data.trailCountry(trail)" :crumbs="crumbs" :itinerary="heading" :theme="theme" />
+        <TrailHeader :trail="trail" :text="trailText" :cover="data.coverOf(trail)" :heading="data.trailCountry(trail)" :crumbs="crumbs" :itinerary="heading" :theme="theme" />
       </div>
       <div class="mwnf-travels-content">
         <div class="mwnf-travels-content__neighbours">

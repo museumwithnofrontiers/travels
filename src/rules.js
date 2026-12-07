@@ -21,3 +21,15 @@ export const ITINERARY_TABS = Object.freeze(['des', 'vl'])
 export function pick(byId, ids) {
   return (ids ?? []).map((id) => byId.get(id)).filter(Boolean)
 }
+
+/**
+ * The pictures of `rows` a page in `code` shows (M4): those of every language
+ * (no `language`, as every picture of a package before M4) and those made for
+ * `code`. A record with pictures made for other languages and none for `code`
+ * falls back as a whole record: those made for `fallback` instead.
+ */
+export function inLanguage(rows, code, fallback) {
+  const list = rows ?? []
+  const shown = list.some((row) => row.language === code) ? code : fallback
+  return list.filter((row) => !row.language || row.language === shown)
+}

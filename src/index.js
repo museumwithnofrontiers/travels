@@ -15,5 +15,5 @@ export { default as TravelsCrumbs } from './components/TravelsCrumbs.vue'
 export { useTravels } from './composables/travels.js'
 export { travelsConfig, travelsRoutes } from './routes.js'
 export {
-  ITINERARY_TABS, ITINERARY_TYPE, LOCATION_TYPE, pick, TRAIL_TABS, TRAIL_TYPE, TRAVEL_ENTITIES,
+  inLanguage, ITINERARY_TABS, ITINERARY_TYPE, LOCATION_TYPE, pick, TRAIL_TABS, TRAIL_TYPE, TRAVEL_ENTITIES,
 } from './rules.js'

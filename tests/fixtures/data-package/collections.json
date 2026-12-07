@@ -315,6 +315,16 @@
         "url": "https://inventory.example.org/pub/itinerary-2.jpg",
         "captions": {},
         "alt_text": "The itinerary"
+      },
+      {
+        "url": "https://inventory.example.org/pub/sketch-en.jpg",
+        "captions": {},
+        "language": "en"
+      },
+      {
+        "url": "https://inventory.example.org/pub/sketch-fr.jpg",
+        "captions": {},
+        "language": "fr"
       }
     ],
     "cover_url": "https://inventory.example.org/pub/palace-1.jpg"
