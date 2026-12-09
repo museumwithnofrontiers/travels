@@ -8,14 +8,18 @@
 // languages), "Main locations visited" and "Virtual visit in", a link to the
 // trail's page in each language it has texts in.
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { useI18n } from '@museumwnf/viewer-core'
+import { useRoute, useRouter } from 'vue-router'
+import { localAddress, useI18n } from '@museumwnf/viewer-core'
 import Crumbs from '../components/TravelsCrumbs.vue'
 import TravelsPage from '../components/TravelsPage.vue'
 import { useTravels } from '../composables/travels.js'
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
+// A virtual visit in its language: the trail's page with that language as
+// the address's first segment (ADR 009).
+const visitHref = (row, visit) => localAddress({ path: router.resolve({ name: 'trail', params: { id: row.id } }).path, lang: visit.code })
 const data = useTravels()
 
 const country = computed(() => (typeof route.query.country === 'string' ? route.query.country : ''))
@@ -71,7 +75,7 @@ const rows = computed(() => data.trails((country.value ? countryEntry.value : th
         <p v-if="row.visits.length" class="mwnf-travels-trails__visit">
           <b>{{ t('travels.trail.virtualVisit') }}:</b>&nbsp;
           <template v-for="visit in row.visits" :key="visit.code">
-            <RouterLink :to="{ name: 'trail', params: { id: row.id }, query: { lang: visit.code } }">{{ visit.label }}&nbsp;&gt;&gt;</RouterLink>&nbsp;&nbsp;
+            <a :href="visitHref(row, visit)">{{ visit.label }}&nbsp;&gt;&gt;</a>&nbsp;&nbsp;
           </template>
         </p>
       </div>
