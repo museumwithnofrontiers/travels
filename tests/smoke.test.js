@@ -61,7 +61,7 @@ describe('website smoke test', () => {
   it('names a trail by its reference, a visit by its language', async () => {
     const { trail, theme } = await aTrail()
     const page = await mountSite(config, messages, `#/trail/${trail.id}`)
-    await vi.waitFor(() => expect(page.router.currentRoute.value.params.id).toMatch(new RegExp(`-${trail.id.slice(0, 8)}$`)), { timeout: 20000 })
+    await vi.waitFor(() => expect(page.router.currentRoute.value.params.id).toMatch(new RegExp(`-${trail.id.slice(-8)}$`)), { timeout: 20000 })
     page.app.unmount()
 
     const { app, host } = await mountSite(config, messages, `#/trails?theme=${encodeURIComponent(theme.slug)}`)
