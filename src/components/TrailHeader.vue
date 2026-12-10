@@ -8,7 +8,7 @@
 // `book_url`). `theme` draws the
 // book's box in the project's colour, as legacy's itinerary page did.
 import { computed } from 'vue'
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import Crumbs from './TravelsCrumbs.vue'
 
 const props = defineProps({
@@ -41,7 +41,7 @@ const picture = computed(() => props.cover || props.trail.cover_url || null)
     </div>
     <div class="mwnf-travels-detail-band__book" :class="theme && `mwnf-travels-detail-band__book--${theme}`">
       <template v-if="picture">
-        <a v-if="text.book_url" :href="text.book_url" target="_blank" rel="noopener"><img :src="picture" alt=""></a>
+        <a v-if="text.book_url" :href="siteLink(text.book_url)" target="_blank" rel="noopener"><img :src="picture" alt=""></a>
         <img v-else :src="picture" alt="">
       </template>
       <span class="mwnf-travels-detail-band__book-label">{{ t('travels.trail.travelBook') }}</span>
