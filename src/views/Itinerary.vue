@@ -9,7 +9,7 @@
 // (Related Tours, and the "AVAILABLE SOON" events, walks, accommodation,
 // food and contacts) belong to the tours, which are not rebuilt.
 import { computed, ref, watch } from 'vue'
-import { renderBlock, useI18n } from '@museumwnf/viewer-core'
+import { renderBlock, siteLink, useI18n } from '@museumwnf/viewer-core'
 import { FALLBACK_LANGUAGE, useTravels } from '../composables/travels.js'
 import { ITINERARY_TABS } from '../rules.js'
 import SeeAlso from '../components/SeeAlso.vue'
@@ -79,7 +79,7 @@ const html = (value) => (value ? renderBlock(String(value), { breaks: true }) : 
           <h2>{{ t('travels.itinerary.galleryHeading') }}</h2>
           <div class="mwnf-travels-gallery">
             <div class="mwnf-travels-gallery__main">
-              <a v-if="picture" :href="picture.url" target="_blank" rel="noopener" :title="t('travels.picture.enlarge')">
+              <a v-if="picture" :href="siteLink(picture.url)" target="_blank" rel="noopener" :title="t('travels.picture.enlarge')">
                 <img :src="picture.url" :alt="picture.caption" class="mwnf-travels-gallery__picture">
               </a>
               <div v-if="picture?.caption" class="mwnf-travels-gallery__caption"><strong>{{ picture.caption }}</strong></div>

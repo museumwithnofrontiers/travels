@@ -17,7 +17,7 @@
 // `books_url` otherwise), `travels.portal` the portal's.
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { mwnfLinks, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { mwnfLinks, siteLink, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import logo from '../theme/assets/legacy/logo.jpg'
 import { useTravels } from './composables/travels.js'
 
@@ -53,7 +53,7 @@ const multilingual = computed(() => props.languages.length > 1)
 <template>
   <div class="mwnf-travels" :class="theme && `mwnf-travels--${theme}`">
     <header class="mwnf-travels-header">
-      <a class="mwnf-travels-header__logo" :href="portal" :aria-label="t('travels.header.portal')"><img :src="logo" alt=""></a>
+      <a class="mwnf-travels-header__logo" :href="siteLink(portal)" :aria-label="t('travels.header.portal')"><img :src="logo" alt=""></a>
       <div class="mwnf-travels-header__centre">
         <nav class="mwnf-travels-menu" :aria-label="t('layout.nav.label')">
           <ul class="mwnf-travels-menu__list">
@@ -68,13 +68,13 @@ const multilingual = computed(() => props.languages.length > 1)
                 </li>
               </ul>
             </li>
-            <li v-if="books" class="mwnf-travels-menu__entry"><a :href="books">{{ t('travels.header.books') }}</a></li>
+            <li v-if="books" class="mwnf-travels-menu__entry"><a :href="siteLink(books)">{{ t('travels.header.books') }}</a></li>
           </ul>
         </nav>
         <RouterLink class="mwnf-travels-header__title" :to="{ name: 'home' }" :title="t('travels.header.homeTip')">{{ t('travels.header.title') }}</RouterLink>
       </div>
       <div class="mwnf-travels-header__side">
-        <a class="mwnf-travels-header__portal" :href="portal" :title="t('travels.header.portalTip')">{{ t('travels.header.portal') }}</a>
+        <a class="mwnf-travels-header__portal" :href="siteLink(portal)" :title="t('travels.header.portalTip')">{{ t('travels.header.portal') }}</a>
         <select
           v-if="multilingual"
           class="mwnf-travels-menu__language"
@@ -93,7 +93,7 @@ const multilingual = computed(() => props.languages.length > 1)
     </div>
     <footer class="mwnf-travels-footer">
       <template v-for="link in footerLinks" :key="link.href">
-        <a :href="link.href">{{ link.text }}</a>&nbsp;|&nbsp;
+        <a :href="siteLink(link.href)">{{ link.text }}</a>&nbsp;|&nbsp;
       </template>{{ t('core.footer.copyright') }} 2004–{{ year }}
     </footer>
   </div>

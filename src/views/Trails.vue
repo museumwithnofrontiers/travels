@@ -9,7 +9,7 @@
 // trail's page in each language it has texts in.
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { localAddress, useI18n } from '@museumwnf/viewer-core'
+import { localAddress, siteLink, useI18n } from '@museumwnf/viewer-core'
 import Crumbs from '../components/TravelsCrumbs.vue'
 import TravelsPage from '../components/TravelsPage.vue'
 import { useTravels } from '../composables/travels.js'
@@ -75,7 +75,7 @@ const rows = computed(() => data.trails((country.value ? countryEntry.value : th
         <p v-if="row.visits.length" class="mwnf-travels-trails__visit">
           <b>{{ t('travels.trail.virtualVisit') }}:</b>&nbsp;
           <template v-for="visit in row.visits" :key="visit.code">
-            <a :href="visitHref(row, visit)">{{ visit.label }}&nbsp;&gt;&gt;</a>&nbsp;&nbsp;
+            <a :href="siteLink(visitHref(row, visit))">{{ visit.label }}&nbsp;&gt;&gt;</a>&nbsp;&nbsp;
           </template>
         </p>
       </div>
