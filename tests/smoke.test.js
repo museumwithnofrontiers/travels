@@ -56,6 +56,20 @@ describe('website smoke test', () => {
     app.unmount()
   }, 60000)
 
+  // ADR 009: a trail is named by its reference, and a virtual visit opens it
+  // with the visit's language as the address's first segment.
+  it('names a trail by its reference, a visit by its language', async () => {
+    const { trail, theme } = await aTrail()
+    const page = await mountSite(config, messages, `#/trail/${trail.id}`)
+    await vi.waitFor(() => expect(page.router.currentRoute.value.params.id).toMatch(new RegExp(`-${trail.id.slice(-8)}$`)), { timeout: 20000 })
+    page.app.unmount()
+
+    const { app, host } = await mountSite(config, messages, `#/trails?theme=${encodeURIComponent(theme.slug)}`)
+    await vi.waitFor(() => expect(host.querySelector('.mwnf-travels-trails__visit a')).not.toBeNull(), { timeout: 20000 })
+    expect(host.querySelector('.mwnf-travels-trails__visit a').getAttribute('href')).toMatch(/^#\/[a-z]{2}\/trail\/[a-z0-9-]+-[0-9a-f]{8}$/)
+    app.unmount()
+  }, 60000)
+
   it('declares every route by name, and leaves the catch-all to the router', () => {
     expect(checkRoutes(config, { names: ['home', 'trails', 'trail', 'itinerary'] })).toEqual([])
   })

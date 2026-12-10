@@ -8,6 +8,10 @@ import Shell from './SiteShell.vue'
 import Trail from './views/Trail.vue'
 import Trails from './views/Trails.vue'
 
+// ADR 009: a trail and an itinerary are named by reference (their title's
+// slug and short id); the page receives the full UUID.
+const COLLECTION_REF = { id: { entity: 'collections', name: 'title' } }
+
 const tabOf = (route) => (typeof route.query.tab === 'string' ? route.query.tab : undefined)
 
 /**
@@ -15,8 +19,8 @@ const tabOf = (route) => (typeof route.query.tab === 'string' ? route.query.tab 
  * addresses the packages' links assume (`/trail/:id`,
  * travels-data-package.md): the home page (travel_et_home.php), a country's
  * or a theme's trails (`/trails?country=<id>` / `?theme=<slug>`,
- * travel_et_trail.php), a trail (`/trail/<id>?tab=desc|its|cur`,
- * travel_et_trailDetail.php) and an itinerary (`/itinerary/<id>?tab=des|vl`,
+ * travel_et_trail.php), a trail (`/trail/<ref>?tab=desc|its|cur`,
+ * travel_et_trailDetail.php) and an itinerary (`/itinerary/<ref>?tab=des|vl`,
  * travel_et_itenary.php). `meta` is the site's `sectionMeta()`.
  */
 export function travelsRoutes(meta = sectionMeta()) {
@@ -28,14 +32,14 @@ export function travelsRoutes(meta = sectionMeta()) {
       name: 'trail',
       component: Trail,
       props: (route) => ({ id: String(route.params.id), tab: tabOf(route) }),
-      meta: meta('trail', ...TRAVEL_ENTITIES),
+      meta: { ...meta('trail', ...TRAVEL_ENTITIES), refs: COLLECTION_REF },
     },
     {
       path: '/itinerary/:id',
       name: 'itinerary',
       component: Itinerary,
       props: (route) => ({ id: String(route.params.id), tab: tabOf(route) }),
-      meta: meta('itinerary', ...TRAVEL_ENTITIES),
+      meta: { ...meta('itinerary', ...TRAVEL_ENTITIES), refs: COLLECTION_REF },
     },
   ]
 }

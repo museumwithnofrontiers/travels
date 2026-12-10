@@ -156,7 +156,7 @@ describe('the Travels pages', () => {
     expect(row.text().replace(/\s+/g, ' ')).not.toContain('Country:')
     const visit = row.find('.mwnf-travels-trails__visit a')
     expect(visit.text().replace(/\s+/g, ' ')).toBe('English >>')
-    expect(visit.attributes('href')).toBe('/trail/tr-trail?lang=en')
+    expect(visit.attributes('href')).toBe('#/en/trail/tr-trail')
     wrapper.unmount()
   })
 
